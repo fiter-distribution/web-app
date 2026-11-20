@@ -36,6 +36,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { ActivatedRoute } from '@angular/router';
 import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatDivider } from '@angular/material/divider';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
@@ -70,7 +71,8 @@ import { LoanCharge } from 'app/loans/models/loan-charge.model';
     MatStepperPrevious,
     MatStepperNext,
     DateFormatPipe,
-    FormatNumberPipe
+    FormatNumberPipe,
+    MatTooltip
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -245,7 +247,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
         this.chargesDataSource = this.chargesDataSource.concat([]);
@@ -279,7 +281,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         let newCharge: any;
         const dateFormat = this.settingsService.dateFormat;
         const date = this.dateUtils.formatDate(response.data.value.date, dateFormat);
@@ -320,7 +322,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
         this.chargesDataSource = this.chargesDataSource.concat([]);
@@ -338,7 +340,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       data: { deleteContext: `charge ${charge.name}` }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1);
         this.chargesDataSource = this.chargesDataSource.concat([]);
         this.pristine = false;
