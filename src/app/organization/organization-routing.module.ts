@@ -39,6 +39,7 @@ import { ViewAdhocQueryComponent } from './adhoc-query/view-adhoc-query/view-adh
 import { TellersComponent } from './tellers/tellers.component';
 import { ViewTellerComponent } from './tellers/view-teller/view-teller.component';
 import { SavingsAccountOpeningComponent } from './base-teller/savings-account-opening/savings-account-opening.component';
+import { multiDepositGuard } from './base-teller/savings-account-deposit/multi-deposit.guard';
 import { SavingsAccountDepositComponent } from './base-teller/savings-account-deposit/savings-account-deposit.component';
 import { ReturnedCheckPaymentComponent } from './base-teller/returned-check-payment/returned-check-payment.component';
 import { returnedCheckPaymentGuard } from './base-teller/returned-check-payment/returned-check-payment.guard';
@@ -50,14 +51,13 @@ import { CashManagementComponent } from './base-teller/cash-management/cash-mana
 import { cashManagementGuard } from './base-teller/cash-management/cash-management.guard';
 import { CashAllocationComponent } from './base-teller/cash-allocation/cash-allocation.component';
 import { cashAllocationGuard } from './base-teller/cash-allocation/cash-allocation.guard';
+import { denominationCatalogGuard } from './base-teller/denomination-catalog/denomination-catalog.guard';
 import { CashInventoryComponent } from './base-teller/cash-inventory/cash-inventory.component';
 import {
   vaultCashDepositGuard,
   vaultDepositHistoryGuard
 } from './base-teller/vault-cash-deposit/vault-cash-deposit.guard';
 import { cashInventoryGuard } from './base-teller/cash-inventory/cash-inventory.guard';
-import { CatalogUpdatesComponent } from './base-teller/catalog-updates/catalog-updates.component';
-import { catalogUpdatesGuard } from './base-teller/catalog-updates/catalog-updates.guard';
 import { CashDrawerPickupComponent } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.component';
 import { cashDrawerPickupGuard } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.guard';
 import { CashExchangeComponent } from './base-teller/cash-exchange/cash-exchange.component';
@@ -115,6 +115,7 @@ import { CreateHolidayComponent } from './holidays/create-holiday/create-holiday
 import { LoanProvisioningCriteriaResolver } from './loan-provisioning-criteria/common-resolvers/loan-provisioning-criteria.resolver';
 import { OfficesResolver } from './offices/common-resolvers/offices.resolver';
 import { EmployeesResolver } from './employees/employees.resolver';
+import { EmployeesOfficesResolver } from './employees/employees-offices.resolver';
 import { EmployeeResolver } from './employees/employee.resolver';
 import { EditEmployeeResolver } from './employees/edit-employee.resolver';
 import { CurrenciesResolver } from './currencies/currencies.resolver';
@@ -267,12 +268,20 @@ const routes: Routes = [
                 {
                   path: 'services',
                   component: ServicesTabComponent,
-                  data: { title: 'Services', breadcrumb: 'Services', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'labels.heading.Services',
+                    breadcrumb: 'labels.heading.Services',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'schedules',
                   component: SchedulesTabComponent,
-                  data: { title: 'Schedules', breadcrumb: 'Schedules', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'labels.heading.Schedules',
+                    breadcrumb: 'labels.heading.Schedules',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'change-history',
@@ -281,7 +290,11 @@ const routes: Routes = [
                     import('./offices/view-office/change-history-tab/change-history-tab.component').then(
                       (m) => m.ChangeHistoryTabComponent
                     ),
-                  data: { title: 'branchHistory.title', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'branchHistory.title',
+                    breadcrumb: 'branchHistory.title',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'datatables',
@@ -316,7 +329,8 @@ const routes: Routes = [
               path: '',
               component: EmployeesComponent,
               resolve: {
-                employees: EmployeesResolver
+                employees: EmployeesResolver,
+                offices: EmployeesOfficesResolver
               }
             },
             {
@@ -390,7 +404,7 @@ const routes: Routes = [
             },
             {
               path: 'create',
-              data: { title: 'Create SMS Campaign', breadcrumb: 'Create Campaign' },
+              data: { title: 'Create SMS Campaign', breadcrumb: 'Create SMS Campaign' },
               component: CreateCampaignComponent,
               resolve: {
                 smsCampaignTemplate: SmsCampaignTemplateResolver
@@ -530,15 +544,6 @@ const routes: Routes = [
           data: { title: 'eod.title', breadcrumb: 'eod.title' }
         },
         {
-          path: 'base-teller/catalog-updates',
-          component: CatalogUpdatesComponent,
-          canActivate: [catalogUpdatesGuard],
-          data: {
-            title: 'labels.heading.Catalog Updates',
-            breadcrumb: 'labels.heading.Catalog Updates'
-          }
-        },
-        {
           path: 'base-teller/cash-allocations',
           component: CashAllocationComponent,
           canActivate: [cashAllocationGuard],
@@ -546,6 +551,15 @@ const routes: Routes = [
             title: 'cashAllocation.title',
             breadcrumb: 'cashAllocation.title'
           }
+        },
+        {
+          path: 'base-teller/denomination-catalog',
+          canActivate: [denominationCatalogGuard],
+          loadComponent: () =>
+            import('./base-teller/denomination-catalog/denomination-catalog.component').then(
+              (m) => m.DenominationCatalogComponent
+            ),
+          data: { title: 'denominationCatalog.title', breadcrumb: 'denominationCatalog.title' }
         },
         {
           path: 'base-teller/vault-cash-deposit/history',
@@ -577,7 +591,16 @@ const routes: Routes = [
         {
           path: 'base-teller/savings-account-openings',
           component: SavingsAccountOpeningComponent,
-          data: { title: 'Savings Account Opening', breadcrumb: 'Savings Account Opening' }
+          data: {
+            title: 'labels.heading.Savings Account Opening',
+            breadcrumb: 'labels.heading.Savings Account Opening'
+          }
+        },
+        {
+          path: 'base-teller/deposits',
+          component: SavingsAccountDepositComponent,
+          canActivate: [multiDepositGuard],
+          data: { title: 'multiDeposit.title', breadcrumb: 'multiDeposit.title', multiDeposit: true }
         },
         {
           path: 'base-teller/savings-account-deposits',
@@ -762,7 +785,7 @@ const routes: Routes = [
                     },
                     {
                       path: 'create',
-                      data: { title: 'Cashiers', breadcrumb: 'Create Cashier' },
+                      data: { title: 'Create Cashier', breadcrumb: 'Create Cashier' },
                       component: CreateCashierComponent,
                       resolve: {
                         cashierTemplate: EditCashierResolver
@@ -1077,6 +1100,7 @@ const routes: Routes = [
     LoanProvisioningCriteriaResolver,
     OfficesResolver,
     EmployeesResolver,
+    EmployeesOfficesResolver,
     EmployeeResolver,
     EditEmployeeResolver,
     CurrenciesResolver,

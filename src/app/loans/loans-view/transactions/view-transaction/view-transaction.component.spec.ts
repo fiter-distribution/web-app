@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -85,12 +86,19 @@ describe('ViewTransactionComponent', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
         {
           provide: ActivatedRoute,
           useValue: {
             data: of({ loansAccountTransaction: transactionData }),
-            parent: { data: of({ loanDetailsAssociationData }) },
-            snapshot: { params: { loanId: '1', clientId: '5' } }
+            parent: { data: of({ loanDetailsAssociationData }), snapshot: { params: { loanId: '1' } } },
+            pathFromRoot: [
+              { snapshot: { paramMap: { get: (key: string) => (key === 'clientId' ? '5' : null) } } }
+            ],
+            snapshot: {
+              params: { loanId: '1', clientId: '5' },
+              paramMap: { get: (key: string) => ({ loanId: '1', clientId: '5' })[key] ?? null }
+            }
           }
         },
         { provide: Router, useValue: routerStub },
@@ -370,6 +378,29 @@ describe('ViewTransactionComponent', () => {
       expect(component.willReopenLoan).toBe(false);
       component.undoTransaction();
       expect(dialogStub.open.mock.calls[0][1].data.warning).toBeUndefined();
+    });
+  });
+
+  describe('account transfer transactions', () => {
+    it('offers no adjust, reverse or chargeback on one side of a transfer', () => {
+      const component = createComponent(
+        transaction(2, { type: { id: 2, repayment: true }, transfer: { id: 9, reversed: false } })
+      );
+
+      expect(component.isAccountTransfer).toBe(true);
+      expect(component.allowEdition).toBe(false);
+      expect(component.allowUndo).toBe(false);
+      expect(component.allowChargeback).toBe(false);
+      expect(component.allowAdjustByDelta).toBe(false);
+    });
+
+    it('keeps the actions on a repayment without a transfer', () => {
+      const component = createComponent(transaction(2, { type: { id: 2, repayment: true }, transfer: null }));
+
+      expect(component.isAccountTransfer).toBe(false);
+      expect(component.allowEdition).toBe(true);
+      expect(component.allowUndo).toBe(true);
+      expect(component.allowChargeback).toBe(true);
     });
   });
 });
